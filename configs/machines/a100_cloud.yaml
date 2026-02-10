@@ -1,0 +1,79 @@
+# Machine Configuration: A100 Cloud GPU
+# Full optimizations for NVIDIA A100 (40GB/80GB)
+#
+# Expected speedup: 6-10× over unoptimized MPS
+# Baseline: 14 hours (MPS) → ~20 minutes (A100 with all optimizations)
+
+machine:
+  name: "a100_cloud"
+  device: "cuda"
+  backend: "cuda"
+  description: "NVIDIA A100 GPU with full optimizations"
+  compute_capability: "8.0"   # A100 architecture
+
+# Phase 1: Parallel Data Loading (2.5× speedup)
+dataloader:
+  num_workers: 8              # More workers for powerful GPU
+  pin_memory: true            # Fast CPU-GPU transfer via pinned memory
+  persistent_workers: true    # Keep workers alive between epochs
+  prefetch_factor: 4          # More prefetch for fast GPU
+  drop_last: true            # Drop incomplete batches
+
+# Phase 2: Torch Compile (1.5× additional speedup)
+compilation:
+  enabled: true
+  mode: "max-autotune"        # Aggressive optimization for cloud
+  fullgraph: false           # Allow graph breaks
+  dynamic: false             # Static shapes for best performance
+
+# Phase 3: Mixed Precision Training (1.5× additional speedup)
+precision:
+  enabled: true
+  dtype: "bfloat16"           # Better than float16, A100 optimized
+  # Options: "float16", "bfloat16", "float32"
+  grad_scaler: false          # Not needed with bfloat16
+
+# Phase 4: CUDA-specific optimizations
+cuda:
+  benchmark: true             # cuDNN autotuner (5-10% speedup)
+  deterministic: false        # Allow non-deterministic ops for speed
+  allow_tf32: true            # Use TensorFloat-32 (A100 feature)
+  channels_last: true         # Memory layout optimization for convs
+
+# Memory optimizations
+memory:
+  empty_cache_frequency: 0    # Don't clear cache (A100 has plenty)
+  gradient_accumulation_steps: 1
+  max_split_size_mb: 512
+  max_memory_allocated_gb: 35 # Leave headroom on 40GB A100
+
+# Training hyperparameters
+training:
+  batch_size: 256             # Larger batch for A100
+  gradient_clip_norm: 1.0
+  save_checkpoint_every: 10   # Save more frequently
+  use_fused_optimizer: true   # Fused Adam (faster)
+
+# Quick validation mode (for architecture testing)
+quick_validation:
+  enabled: false              # Set true for 20-epoch tests
+  epochs: 20
+  save_images_every: 5
+  log_every: 50
+
+# Full training mode
+full_training:
+  epochs: 200
+  save_images_every: 10       # More frequent saves
+  log_every: 50              # More frequent logging
+
+# Benchmarking
+benchmark:
+  enabled: false              # Set true to measure performance
+  warmup_iterations: 10       # Warmup for accurate benchmarks
+
+# Cost optimization (for cloud billing)
+cost:
+  auto_shutdown: false        # Set true to shutdown after training
+  save_spot_checkpoints: true # Frequent saves for spot instances
+  checkpoint_frequency: 5     # Every 5 epochs for spot safety

@@ -1,0 +1,65 @@
+# Machine Configuration: Local Apple Silicon (MPS)
+# Optimizations for MacBook/iMac with Apple Silicon GPU
+#
+# Expected speedup: 2.5× (Phase 1 optimizations only)
+# Baseline: 14 hours for 200 epochs → ~5.6 hours with these settings
+# Note: Additional 1.5× from torch.compile when MPS support is added
+
+machine:
+  name: "local_mps"
+  device: "mps"
+  backend: "mps"
+  description: "Apple Silicon with Metal Performance Shaders"
+
+# Phase 1: Parallel Data Loading (2.5× speedup)
+dataloader:
+  num_workers: 4              # Parallel data loading threads
+  pin_memory: true            # Fast CPU-GPU transfer
+  persistent_workers: true    # Keep workers alive between epochs
+  prefetch_factor: 2          # Batches to prefetch per worker
+  drop_last: true            # Drop incomplete batches
+
+# Phase 2: Torch Compile (NOT SUPPORTED ON MPS YET)
+compilation:
+  enabled: false              # MPS backend not yet supported by torch.compile
+  mode: "reduce-overhead"     # Best for iterative training
+  # Options: "default", "reduce-overhead", "max-autotune"
+  fullgraph: false           # Allow graph breaks for flexibility
+  dynamic: false             # Static shapes for better optimization
+  # Note: torch.compile will work when MPS backend support is added
+
+# Memory optimizations
+memory:
+  empty_cache_frequency: 10   # Clear cache every N epochs
+  gradient_accumulation_steps: 1
+  max_split_size_mb: 512
+
+# Mixed precision (limited MPS support)
+precision:
+  enabled: false              # MPS has limited AMP support
+  dtype: "float32"
+  # Note: MPS doesn't fully support torch.autocast yet
+
+# Training hyperparameters
+training:
+  batch_size: 128             # Good balance for MPS
+  gradient_clip_norm: 1.0
+  save_checkpoint_every: 20   # Save less frequently
+
+# Quick validation mode (for architecture testing)
+quick_validation:
+  enabled: false              # Set true for 20-epoch tests
+  epochs: 20
+  save_images_every: 5
+  log_every: 50
+
+# Full training mode
+full_training:
+  epochs: 200
+  save_images_every: 20
+  log_every: 100
+
+# Benchmarking
+benchmark:
+  enabled: false              # Set true to measure performance
+  cudnn_benchmark: false      # Not applicable for MPS

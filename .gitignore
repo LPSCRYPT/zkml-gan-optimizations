@@ -1,0 +1,58 @@
+# Training outputs (now in experiments/)
+experiments/runs/
+experiments/checkpoints/
+experiments/outputs/
+experiments/benchmark_results/
+
+# Dataset
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# ONNX exports
+*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# LaTeX build artifacts
+papers/*.aux
+papers/*.log
+papers/*.out
+papers/*.toc
+papers/*.bbl
+papers/*.blg
+papers/*.synctex.gz
+papers/*.fdb_latexmk
+papers/*.fls
+
+# PyTorch
+*.pt
+*.pth
+
+# Server provisioning - keep local only
+server_provision/
